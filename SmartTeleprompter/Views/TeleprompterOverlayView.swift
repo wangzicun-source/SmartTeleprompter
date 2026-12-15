@@ -168,7 +168,7 @@ struct TeleprompterOverlayView: View {
                 .padding(.top, 12)
             }
             .onChange(of: speechManager.activeSegmentIndex) { newIndex in
-                withAnimation(.easeInOut(duration: 0.35)) {
+                withAnimation(.easeOut(duration: 0.55)) {
                     proxy.scrollTo(newIndex, anchor: .top)
                 }
             }

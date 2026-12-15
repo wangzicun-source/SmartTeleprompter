@@ -71,12 +71,13 @@ final class VoiceAlignmentEngine {
         guard !normalizedChars.isEmpty else { return false }
 
         let spokenChars = transcript.compactMap(Self.normalizeChar)
-        guard spokenChars.count >= 2 else { return false }
+        guard spokenChars.count >= 3 else { return false }
 
-        // 取识别结果末尾 3~10 个字作为匹配探针（兼顾响应速度与抗同音词误匹配）
-        let probeLengths = [8, 5, 3].filter { $0 <= spokenChars.count }
-        let searchStart = max(0, currentCursor - 3)
-        let searchEnd = min(normalizedChars.count, currentCursor + 48)
+        // 取识别结果末尾 4~10 个字作为匹配探针，避免 2~3 字短词误匹配导致提前猛跳
+        let probeLengths = [9, 6, 4].filter { $0 <= spokenChars.count }
+        // 收紧前向搜索窗口，只看当前位置往后约 18 字以内，防止后文相似词把字幕拽飞
+        let searchStart = max(0, currentCursor - 2)
+        let searchEnd = min(normalizedChars.count, currentCursor + 18)
         guard searchStart < searchEnd else { return false }
 
         var bestEndPos: Int?
@@ -84,27 +85,27 @@ final class VoiceAlignmentEngine {
 
         for probeLen in probeLengths {
             let probe = Array(spokenChars.suffix(probeLen))
-            let minWindow = max(2, probeLen - 2)
-            let maxWindow = min(searchEnd - searchStart, probeLen + 2)
+            let minWindow = max(3, probeLen - 1)
+            let maxWindow = min(searchEnd - searchStart, probeLen + 1)
             guard minWindow <= maxWindow else { continue }
 
             for start in searchStart..<(searchEnd - minWindow + 1) {
                 for winLen in minWindow...maxWindow {
                     let end = start + winLen
                     if end > searchEnd { break }
-                    // 只考虑能推进游标（或贴近当前位置）的候选
-                    if end <= currentCursor { continue }
+                    // 只考虑能推进游标的候选，且单次推进不超过 8 个字，保证平顺跟读
+                    if end <= currentCursor || (end - currentCursor) > 8 { continue }
 
                     let candidate = Array(normalizedChars[start..<end])
                     let similarity = Self.similarityScore(probe, candidate)
 
-                    // 对短探针要求更高相似度，防止单字误跳
-                    let threshold: Double = (probeLen <= 3) ? 0.67 : 0.52
+                    // 提高最低相似度门槛，宁可稳一点也不乱跳
+                    let threshold: Double = (probeLen <= 4) ? 0.75 : 0.66
                     guard similarity >= threshold else { continue }
 
-                    // 距离惩罚：优先匹配离当前游标更近的位置，防止后文重复短语导致大跳跃
+                    // 强距离惩罚：严格优先紧贴当前游标的位置
                     let jumpDistance = Double(max(0, start - currentCursor))
-                    let distancePenalty = jumpDistance * 0.006
+                    let distancePenalty = jumpDistance * 0.03
                     let lengthBonus = Double(probeLen) * 0.015
                     let totalScore = similarity + lengthBonus - distancePenalty
 
@@ -115,8 +116,7 @@ final class VoiceAlignmentEngine {
                 }
             }
 
-            // 如果较长探针已经找到高置信度匹配，直接使用
-            if bestScore >= 0.72 {
+            if bestScore >= 0.78 {
                 break
             }
         }

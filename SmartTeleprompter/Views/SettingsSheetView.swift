@@ -80,7 +80,7 @@ struct SettingsSheetView: View {
                                 Text("\(Int(settings.fixedScrollSpeed)) pt/秒")
                                     .foregroundColor(.secondary)
                             }
-                            Slider(value: $settings.fixedScrollSpeed, in: 12...100, step: 2)
+                            Slider(value: $settings.fixedScrollSpeed, in: 6...80, step: 2)
                         }
                     }
                 }

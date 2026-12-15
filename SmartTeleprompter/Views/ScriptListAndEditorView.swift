@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 台本列表与新建/编辑界面
 struct ScriptListAndEditorView: View {
@@ -6,11 +7,33 @@ struct ScriptListAndEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var editingScript: TeleprompterScript?
+    @State private var pasteAlertMessage: String?
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(scriptStore.scripts) { script in
+                Section {
+                    Button {
+                        pasteFromClipboardAndUse()
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "doc.on.clipboard.fill")
+                                .foregroundColor(.yellow)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("一键粘贴剪贴板台词并直接使用")
+                                    .font(.headline)
+                                    .foregroundColor(.primary)
+                                Text("先在微信/备忘录复制文案，再点这里即可导入")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
+                Section("我的台本") {
+                    ForEach(scriptStore.scripts) { script in
                     HStack(spacing: 12) {
                         Button {
                             scriptStore.select(script)
@@ -58,6 +81,7 @@ struct ScriptListAndEditorView: View {
                     .padding(.vertical, 4)
                 }
                 .onDelete(perform: scriptStore.deleteScripts)
+                }
             }
             .navigationTitle("台本管理")
             .navigationBarTitleDisplayMode(.inline)
@@ -78,7 +102,31 @@ struct ScriptListAndEditorView: View {
                     scriptStore.saveScript(saved)
                 }
             }
+            .alert("剪贴板提示", isPresented: Binding(
+                get: { pasteAlertMessage != nil },
+                set: { if !$0 { pasteAlertMessage = nil } }
+            )) {
+                Button("好的", role: .cancel) {}
+            } message: {
+                Text(pasteAlertMessage ?? "")
+            }
         }
+    }
+
+    private func pasteFromClipboardAndUse() {
+        guard let raw = UIPasteboard.general.string?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else {
+            pasteAlertMessage = "当前剪贴板里没有文字。请先在微信、备忘录或其他 App 里复制你的台词，再回来点此按钮。"
+            return
+        }
+
+        let firstLine = raw.components(separatedBy: .newlines)
+            .first(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) ?? "剪贴板台本"
+        let title = String(firstLine.prefix(16))
+        let newScript = TeleprompterScript(title: title, content: raw)
+        scriptStore.saveScript(newScript)
+        dismiss()
     }
 }
 
@@ -109,6 +157,19 @@ private struct ScriptEditorSheet: View {
                 }
 
                 Section {
+                    Button {
+                        if let pasted = UIPasteboard.general.string, !pasted.isEmpty {
+                            content = pasted
+                            if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                let firstLine = pasted.components(separatedBy: .newlines)
+                                    .first(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) ?? "剪贴板台本"
+                                title = String(firstLine.prefix(16))
+                            }
+                        }
+                    } label: {
+                        Label("从剪贴板一键粘贴正文", systemImage: "doc.on.clipboard")
+                    }
+
                     TextEditor(text: $content)
                         .frame(minHeight: 280)
                         .font(.body)

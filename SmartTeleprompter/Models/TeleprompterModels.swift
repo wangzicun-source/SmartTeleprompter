@@ -60,7 +60,7 @@ final class TeleprompterSettings: ObservableObject {
     @AppStorage("tp_backgroundOpacity") var backgroundOpacity: Double = 0.55
     @AppStorage("tp_boxHeight") var boxHeight: Double = 210.0
     @AppStorage("tp_scrollMode") var scrollModeRaw: String = ScrollMode.voiceFollow.rawValue
-    @AppStorage("tp_fixedSpeed") var fixedScrollSpeed: Double = 36.0 // pt/s
+    @AppStorage("tp_fixedSpeed") var fixedScrollSpeed: Double = 20.0 // pt/s
     @AppStorage("tp_language") var languageRaw: String = RecognitionLanguage.zhCN.rawValue
     @AppStorage("tp_mirrorMode") var isMirrored: Bool = false
     @AppStorage("tp_countdownSeconds") var countdownSeconds: Int = 3
