@@ -67,17 +67,34 @@ final class VoiceAlignmentEngine {
 
     /// 根据实时语音识别文本更新游标，返回是否发生了有效推进
     @discardableResult
-    func update(withRecognizedText transcript: String) -> Bool {
+    func update(withRecognizedText transcript: String, sensitivity: FollowSensitivity = .balanced) -> Bool {
         guard !normalizedChars.isEmpty else { return false }
 
         let spokenChars = transcript.compactMap(Self.normalizeChar)
-        guard spokenChars.count >= 3 else { return false }
+        guard spokenChars.count >= 2 else { return false }
 
-        // 取识别结果末尾 4~10 个字作为匹配探针，避免 2~3 字短词误匹配导致提前猛跳
-        let probeLengths = [9, 6, 4].filter { $0 <= spokenChars.count }
-        // 收紧前向搜索窗口，只看当前位置往后约 18 字以内，防止后文相似词把字幕拽飞
+        // 按灵敏度档位动态调整前向窗口与匹配阈值
+        let lookahead: Int
+        let baseThreshold: Double
+        let distancePenaltyWeight: Double
+        switch sensitivity {
+        case .steady:
+            lookahead = 22
+            baseThreshold = 0.64
+            distancePenaltyWeight = 0.018
+        case .balanced:
+            lookahead = 28
+            baseThreshold = 0.56
+            distancePenaltyWeight = 0.012
+        case .snappy:
+            lookahead = 34
+            baseThreshold = 0.50
+            distancePenaltyWeight = 0.008
+        }
+
+        let probeLengths = [7, 5, 3, 2].filter { $0 <= spokenChars.count }
         let searchStart = max(0, currentCursor - 2)
-        let searchEnd = min(normalizedChars.count, currentCursor + 18)
+        let searchEnd = min(normalizedChars.count, currentCursor + lookahead)
         guard searchStart < searchEnd else { return false }
 
         var bestEndPos: Int?
@@ -85,28 +102,39 @@ final class VoiceAlignmentEngine {
 
         for probeLen in probeLengths {
             let probe = Array(spokenChars.suffix(probeLen))
-            let minWindow = max(3, probeLen - 1)
-            let maxWindow = min(searchEnd - searchStart, probeLen + 1)
+            // 短探针（2~3字）只在紧贴当前游标的 10 字以内搜索，既秒响应又不乱跳
+            let localSearchEnd = (probeLen <= 3)
+                ? min(searchEnd, currentCursor + 10)
+                : searchEnd
+            guard searchStart < localSearchEnd else { continue }
+
+            let minWindow = max(2, probeLen - 1)
+            let maxWindow = min(localSearchEnd - searchStart, probeLen + 1)
             guard minWindow <= maxWindow else { continue }
 
-            for start in searchStart..<(searchEnd - minWindow + 1) {
+            for start in searchStart..<(localSearchEnd - minWindow + 1) {
                 for winLen in minWindow...maxWindow {
                     let end = start + winLen
-                    if end > searchEnd { break }
-                    // 只考虑能推进游标的候选，且单次推进不超过 8 个字，保证平顺跟读
-                    if end <= currentCursor || (end - currentCursor) > 8 { continue }
+                    if end > localSearchEnd { break }
+                    if end <= currentCursor { continue }
 
                     let candidate = Array(normalizedChars[start..<end])
                     let similarity = Self.similarityScore(probe, candidate)
 
-                    // 提高最低相似度门槛，宁可稳一点也不乱跳
-                    let threshold: Double = (probeLen <= 4) ? 0.75 : 0.66
+                    // 2 字探针要求完全一致（1.0），3 字探针要求 >= 0.67，长探针容忍同音误差
+                    let threshold: Double
+                    if probeLen == 2 {
+                        threshold = 0.99
+                    } else if probeLen == 3 {
+                        threshold = 0.66
+                    } else {
+                        threshold = baseThreshold
+                    }
                     guard similarity >= threshold else { continue }
 
-                    // 强距离惩罚：严格优先紧贴当前游标的位置
                     let jumpDistance = Double(max(0, start - currentCursor))
-                    let distancePenalty = jumpDistance * 0.03
-                    let lengthBonus = Double(probeLen) * 0.015
+                    let distancePenalty = jumpDistance * distancePenaltyWeight
+                    let lengthBonus = Double(probeLen) * 0.02
                     let totalScore = similarity + lengthBonus - distancePenalty
 
                     if totalScore > bestScore {
@@ -116,7 +144,7 @@ final class VoiceAlignmentEngine {
                 }
             }
 
-            if bestScore >= 0.78 {
+            if bestScore >= 0.72 {
                 break
             }
         }
@@ -128,11 +156,12 @@ final class VoiceAlignmentEngine {
         return false
     }
 
-    /// 当前正在朗读的句段索引
+    /// 当前正在朗读的句段索引（提前 2 字触发预滚动，消除等整句读完才滚的延迟感）
     var activeSegmentIndex: Int {
         guard !segments.isEmpty else { return 0 }
+        let leadCursor = currentCursor + 2
         for seg in segments {
-            if currentCursor < seg.normalizedEnd {
+            if leadCursor < seg.normalizedEnd {
                 return seg.id
             }
         }
@@ -161,7 +190,7 @@ final class VoiceAlignmentEngine {
 
     // MARK: - Helpers
 
-    /// 将长文本按换行和标点拆成适合提词器逐句滚动的段落
+    /// 将长文本按换行、逗号与句末标点拆成短句（约 8~16 字一行），让滚动更跟手
     private static func splitIntoSegments(_ raw: String) -> [String] {
         let rawLines = raw
             .replacingOccurrences(of: "\r\n", with: "\n")
@@ -170,10 +199,11 @@ final class VoiceAlignmentEngine {
             .filter { !$0.isEmpty }
 
         var result: [String] = []
-        let splitPunctuation: Set<Character> = ["。", "！", "？", "；", ".", "!", "?"]
+        let strongPunctuation: Set<Character> = ["。", "！", "？", "；", ".", "!", "?", ";"]
+        let softPunctuation: Set<Character> = ["，", "、", "：", ",", ":"]
 
         for line in rawLines {
-            if line.count <= 26 {
+            if line.count <= 14 {
                 result.append(line)
                 continue
             }
@@ -181,7 +211,14 @@ final class VoiceAlignmentEngine {
             var buffer = ""
             for ch in line {
                 buffer.append(ch)
-                if splitPunctuation.contains(ch) && buffer.count >= 8 {
+                let trimmedCount = buffer.trimmingCharacters(in: .whitespaces).count
+                if strongPunctuation.contains(ch) && trimmedCount >= 4 {
+                    result.append(buffer.trimmingCharacters(in: .whitespaces))
+                    buffer = ""
+                } else if softPunctuation.contains(ch) && trimmedCount >= 7 {
+                    result.append(buffer.trimmingCharacters(in: .whitespaces))
+                    buffer = ""
+                } else if trimmedCount >= 16 {
                     result.append(buffer.trimmingCharacters(in: .whitespaces))
                     buffer = ""
                 }
@@ -191,7 +228,7 @@ final class VoiceAlignmentEngine {
             }
         }
 
-        return result.isEmpty ? ["请点击右上角「台本」输入你的口播内容"] : result
+        return result.isEmpty ? ["请点击左上角「台本」导入你的口播内容"] : result
     }
 
     /// 过滤标点与空白，统一转为小写

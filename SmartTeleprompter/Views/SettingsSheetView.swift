@@ -64,6 +64,16 @@ struct SettingsSheetView: View {
                     .pickerStyle(.segmented)
 
                     if settings.scrollMode == .voiceFollow {
+                        Picker("跟词灵敏度", selection: Binding(
+                            get: { settings.sensitivity },
+                            set: { settings.sensitivity = $0 }
+                        )) {
+                            ForEach(FollowSensitivity.allCases) { level in
+                                Text(level.rawValue).tag(level)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
                         Picker("语音识别语言", selection: Binding(
                             get: { settings.language },
                             set: { settings.language = $0 }

@@ -19,6 +19,7 @@ final class SpeechFollowManager: ObservableObject {
     private var recognitionTask: SFSpeechRecognitionTask?
     private var restartTimer: Timer?
     private var currentLanguage: RecognitionLanguage = .zhCN
+    var sensitivity: FollowSensitivity = .balanced
     private var shouldKeepListening = false
 
     private let lock = NSLock()
@@ -122,7 +123,10 @@ final class SpeechFollowManager: ObservableObject {
 
             if let result = result {
                 let text = result.bestTranscription.formattedString
-                let advanced = self.alignmentEngine.update(withRecognizedText: text)
+                let advanced = self.alignmentEngine.update(
+                    withRecognizedText: text,
+                    sensitivity: self.sensitivity
+                )
 
                 DispatchQueue.main.async {
                     self.liveTranscriptTail = String(text.suffix(16))

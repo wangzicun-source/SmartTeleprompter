@@ -81,6 +81,7 @@ struct CameraRecorderView: View {
             cameraManager.onAudioSampleBuffer = { [weak speechManager] sampleBuffer in
                 speechManager?.appendAudioSampleBuffer(sampleBuffer)
             }
+            speechManager.sensitivity = settings.sensitivity
             speechManager.loadScript(scriptStore.activeScript.content)
             cameraManager.checkPermissionsAndStart()
         }
@@ -91,6 +92,9 @@ struct CameraRecorderView: View {
         }
         .onChange(of: scriptStore.activeScript) { newScript in
             speechManager.loadScript(newScript.content)
+        }
+        .onChange(of: settings.sensitivityRaw) { _ in
+            speechManager.sensitivity = settings.sensitivity
         }
         .onChange(of: settings.languageRaw) { _ in
             if speechManager.isListening {

@@ -54,6 +54,15 @@ enum RecognitionLanguage: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// 语音跟随灵敏度档位
+enum FollowSensitivity: String, CaseIterable, Identifiable, Codable {
+    case steady = "稳健"
+    case balanced = "标准"
+    case snappy = "灵敏"
+
+    var id: String { rawValue }
+}
+
 /// 提词器外观与行为设置（持久化）
 final class TeleprompterSettings: ObservableObject {
     @AppStorage("tp_fontSize") var fontSize: Double = 24.0
@@ -62,6 +71,7 @@ final class TeleprompterSettings: ObservableObject {
     @AppStorage("tp_scrollMode") var scrollModeRaw: String = ScrollMode.voiceFollow.rawValue
     @AppStorage("tp_fixedSpeed") var fixedScrollSpeed: Double = 20.0 // pt/s
     @AppStorage("tp_language") var languageRaw: String = RecognitionLanguage.zhCN.rawValue
+    @AppStorage("tp_sensitivity") var sensitivityRaw: String = FollowSensitivity.balanced.rawValue
     @AppStorage("tp_mirrorMode") var isMirrored: Bool = false
     @AppStorage("tp_countdownSeconds") var countdownSeconds: Int = 3
     @AppStorage("tp_lineSpacing") var lineSpacing: Double = 8.0
@@ -74,6 +84,11 @@ final class TeleprompterSettings: ObservableObject {
     var language: RecognitionLanguage {
         get { RecognitionLanguage(rawValue: languageRaw) ?? .zhCN }
         set { languageRaw = newValue.rawValue; objectWillChange.send() }
+    }
+
+    var sensitivity: FollowSensitivity {
+        get { FollowSensitivity(rawValue: sensitivityRaw) ?? .balanced }
+        set { sensitivityRaw = newValue.rawValue; objectWillChange.send() }
     }
 
     func clampFontSize(_ newSize: Double) {
