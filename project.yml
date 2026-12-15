@@ -1,0 +1,18 @@
+name: SmartTeleprompter
+options:
+  bundleIdPrefix: com.smartteleprompter
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SmartTeleprompter:
+    type: application
+    platform: iOS
+    sources:
+      - path: SmartTeleprompter
+    settings:
+      base:
+        INFOPLIST_FILE: SmartTeleprompter/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.smartteleprompter.app
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO

@@ -1,0 +1,291 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* SmartTeleprompterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* SmartTeleprompterApp.swift */; };
+		A10000020000000000000002 /* TeleprompterModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000002 /* TeleprompterModels.swift */; };
+		A10000030000000000000003 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000003 /* CameraManager.swift */; };
+		A10000040000000000000004 /* SpeechFollowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000004 /* SpeechFollowManager.swift */; };
+		A10000050000000000000005 /* VoiceAlignmentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000005 /* VoiceAlignmentEngine.swift */; };
+		A10000060000000000000006 /* TeleprompterOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000060000000000000006 /* TeleprompterOverlayView.swift */; };
+		A10000070000000000000007 /* ScriptListAndEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000070000000000000007 /* ScriptListAndEditorView.swift */; };
+		A10000080000000000000008 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000080000000000000008 /* SettingsSheetView.swift */; };
+		A10000090000000000000009 /* CameraRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000090000000000000009 /* CameraRecorderView.swift */; };
+		A10000100000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000100000000000000010 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000000 /* SmartTeleprompter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartTeleprompter.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000010000000000000001 /* SmartTeleprompterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartTeleprompterApp.swift; sourceTree = "<group>"; };
+		A20000020000000000000002 /* TeleprompterModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleprompterModels.swift; sourceTree = "<group>"; };
+		A20000030000000000000003 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
+		A20000040000000000000004 /* SpeechFollowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechFollowManager.swift; sourceTree = "<group>"; };
+		A20000050000000000000005 /* VoiceAlignmentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceAlignmentEngine.swift; sourceTree = "<group>"; };
+		A20000060000000000000006 /* TeleprompterOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleprompterOverlayView.swift; sourceTree = "<group>"; };
+		A20000070000000000000007 /* ScriptListAndEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptListAndEditorView.swift; sourceTree = "<group>"; };
+		A20000080000000000000008 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
+		A20000090000000000000009 /* CameraRecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraRecorderView.swift; sourceTree = "<group>"; };
+		A20000100000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000110000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000000000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				A40000010000000000000001 /* SmartTeleprompter */,
+				A40000020000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000010000000000000001 /* SmartTeleprompter */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000001 /* SmartTeleprompterApp.swift */,
+				A40000030000000000000003 /* Models */,
+				A40000040000000000000004 /* Managers */,
+				A40000050000000000000005 /* Engine */,
+				A40000060000000000000006 /* Views */,
+				A20000100000000000000010 /* Assets.xcassets */,
+				A20000110000000000000011 /* Info.plist */,
+			);
+			path = SmartTeleprompter;
+			sourceTree = "<group>";
+		};
+		A40000020000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000000 /* SmartTeleprompter.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A40000030000000000000003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A20000020000000000000002 /* TeleprompterModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A40000040000000000000004 /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				A20000030000000000000003 /* CameraManager.swift */,
+				A20000040000000000000004 /* SpeechFollowManager.swift */,
+			);
+			path = Managers;
+			sourceTree = "<group>";
+		};
+		A40000050000000000000005 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				A20000050000000000000005 /* VoiceAlignmentEngine.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		A40000060000000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A20000060000000000000006 /* TeleprompterOverlayView.swift */,
+				A20000070000000000000007 /* ScriptListAndEditorView.swift */,
+				A20000080000000000000008 /* SettingsSheetView.swift */,
+				A20000090000000000000009 /* CameraRecorderView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000010000000000000001 /* SmartTeleprompter */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A60000010000000000000001 /* Build configuration list for PBXNativeTarget "SmartTeleprompter" */;
+			buildPhases = (
+				A70000010000000000000001 /* Sources */,
+				A30000010000000000000001 /* Frameworks */,
+				A80000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SmartTeleprompter;
+			productName = SmartTeleprompter;
+			productReference = A20000000000000000000000 /* SmartTeleprompter.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A90000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = A60000020000000000000002 /* Build configuration list for PBXProject "SmartTeleprompter" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A40000000000000000000000;
+			productRefGroup = A40000020000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000010000000000000001 /* SmartTeleprompter */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A80000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000100000000000000010 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* SmartTeleprompterApp.swift in Sources */,
+				A10000020000000000000002 /* TeleprompterModels.swift in Sources */,
+				A10000030000000000000003 /* CameraManager.swift in Sources */,
+				A10000040000000000000004 /* SpeechFollowManager.swift in Sources */,
+				A10000050000000000000005 /* VoiceAlignmentEngine.swift in Sources */,
+				A10000060000000000000006 /* TeleprompterOverlayView.swift in Sources */,
+				A10000070000000000000007 /* ScriptListAndEditorView.swift in Sources */,
+				A10000080000000000000008 /* SettingsSheetView.swift in Sources */,
+				A10000090000000000000009 /* CameraRecorderView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA0000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AA0000030000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SmartTeleprompter/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.smartteleprompter.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA0000040000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SmartTeleprompter/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.smartteleprompter.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A60000010000000000000001 /* Build configuration list for PBXNativeTarget "SmartTeleprompter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000030000000000000003 /* Debug */,
+				AA0000040000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A60000020000000000000002 /* Build configuration list for PBXProject "SmartTeleprompter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000010000000000000001 /* Debug */,
+				AA0000020000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A90000010000000000000001 /* Project object */;
+}
