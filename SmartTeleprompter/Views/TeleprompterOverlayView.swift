@@ -168,8 +168,10 @@ struct TeleprompterOverlayView: View {
                 .padding(.top, 12)
             }
             .onChange(of: speechManager.activeSegmentIndex) { newIndex in
-                withAnimation(.easeOut(duration: 0.32)) {
-                    proxy.scrollTo(newIndex, anchor: .top)
+                // 始终将「上一句」锚定在顶部第 1 行，让正在读的当前句稳稳停在视野第 2 行，绝不会被顶出屏幕
+                let scrollTarget = max(0, newIndex - 1)
+                withAnimation(.easeOut(duration: 0.38)) {
+                    proxy.scrollTo(scrollTarget, anchor: .top)
                 }
             }
         }

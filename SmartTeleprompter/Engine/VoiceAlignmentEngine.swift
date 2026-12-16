@@ -92,7 +92,7 @@ final class VoiceAlignmentEngine {
             distancePenaltyWeight = 0.008
         }
 
-        let probeLengths = [7, 5, 3, 2].filter { $0 <= spokenChars.count }
+        let probeLengths = [7, 5, 3].filter { $0 <= spokenChars.count }
         let searchStart = max(0, currentCursor - 2)
         let searchEnd = min(normalizedChars.count, currentCursor + lookahead)
         guard searchStart < searchEnd else { return false }
@@ -102,13 +102,13 @@ final class VoiceAlignmentEngine {
 
         for probeLen in probeLengths {
             let probe = Array(spokenChars.suffix(probeLen))
-            // 短探针（2~3字）只在紧贴当前游标的 10 字以内搜索，既秒响应又不乱跳
+            // 3 字短探针只在紧贴当前游标的 8 字以内搜索，防止常见词提前拽走字幕
             let localSearchEnd = (probeLen <= 3)
-                ? min(searchEnd, currentCursor + 10)
+                ? min(searchEnd, currentCursor + 8)
                 : searchEnd
             guard searchStart < localSearchEnd else { continue }
 
-            let minWindow = max(2, probeLen - 1)
+            let minWindow = max(3, probeLen - 1)
             let maxWindow = min(localSearchEnd - searchStart, probeLen + 1)
             guard minWindow <= maxWindow else { continue }
 
@@ -121,15 +121,8 @@ final class VoiceAlignmentEngine {
                     let candidate = Array(normalizedChars[start..<end])
                     let similarity = Self.similarityScore(probe, candidate)
 
-                    // 2 字探针要求完全一致（1.0），3 字探针要求 >= 0.67，长探针容忍同音误差
-                    let threshold: Double
-                    if probeLen == 2 {
-                        threshold = 0.99
-                    } else if probeLen == 3 {
-                        threshold = 0.66
-                    } else {
-                        threshold = baseThreshold
-                    }
+                    // 3 字探针要求至少 2/3 以上匹配，长探针按灵敏度档位容忍同音误差
+                    let threshold: Double = (probeLen == 3) ? 0.67 : baseThreshold
                     guard similarity >= threshold else { continue }
 
                     let jumpDistance = Double(max(0, start - currentCursor))
@@ -144,7 +137,7 @@ final class VoiceAlignmentEngine {
                 }
             }
 
-            if bestScore >= 0.72 {
+            if bestScore >= 0.74 {
                 break
             }
         }
@@ -156,12 +149,11 @@ final class VoiceAlignmentEngine {
         return false
     }
 
-    /// 当前正在朗读的句段索引（提前 2 字触发预滚动，消除等整句读完才滚的延迟感）
+    /// 当前正在朗读的句段索引（严格等本句读完才切下一句，不提前抢跳）
     var activeSegmentIndex: Int {
         guard !segments.isEmpty else { return 0 }
-        let leadCursor = currentCursor + 2
         for seg in segments {
-            if leadCursor < seg.normalizedEnd {
+            if currentCursor < seg.normalizedEnd {
                 return seg.id
             }
         }
