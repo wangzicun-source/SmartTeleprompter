@@ -5,6 +5,7 @@ import UIKit
 struct CameraRecorderView: View {
     @EnvironmentObject var scriptStore: ScriptStore
     @EnvironmentObject var settings: TeleprompterSettings
+    @Environment(\.scenePhase) private var scenePhase
 
     @StateObject private var cameraManager = CameraManager()
     @StateObject private var speechManager = SpeechFollowManager()
@@ -77,6 +78,8 @@ struct CameraRecorderView: View {
             }
         }
         .onAppear {
+            // 拍摄与提词期间禁止系统自动熄屏锁屏
+            UIApplication.shared.isIdleTimerDisabled = true
             // 将相机采集到的麦克风音频流直接桥接给语音跟随引擎
             cameraManager.onAudioSampleBuffer = { [weak speechManager] sampleBuffer in
                 speechManager?.appendAudioSampleBuffer(sampleBuffer)
@@ -86,9 +89,13 @@ struct CameraRecorderView: View {
             cameraManager.checkPermissionsAndStart()
         }
         .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
             countdownTimer?.invalidate()
             speechManager.stopListening()
             cameraManager.stopSession()
+        }
+        .onChange(of: scenePhase) { newPhase in
+            UIApplication.shared.isIdleTimerDisabled = (newPhase == .active)
         }
         .onChange(of: scriptStore.activeScript) { newScript in
             speechManager.loadScript(newScript.content)
